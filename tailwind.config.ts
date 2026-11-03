@@ -53,10 +53,10 @@ export default {
 					foreground: 'hsl(var(--card-foreground))'
 				},
 				proscape: {
-					DEFAULT: '#1B6F54',
-					light: '#2C8C6A',
-					dark: '#0F5A40',
-					lighter: '#E0F2ED',
+					DEFAULT: 'rgb(var(--proscape) / <alpha-value>)',
+					light: 'rgb(var(--proscape-light) / <alpha-value>)',
+					dark: 'rgb(var(--proscape-dark) / <alpha-value>)',
+					lighter: 'rgb(var(--proscape-lighter) / <alpha-value>)',
 					foreground: '#FFFFFF'
 				},
 				sidebar: {

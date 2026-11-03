@@ -43,6 +43,31 @@
     --sidebar-accent-foreground: 0 0% 92%;
     --sidebar-border: 158 35% 30%;
     --sidebar-ring: 158 60% 28%;
+
+    /* Brand colours as RGB channels (#1B6F54, #2C8C6A, #0F5A40, #E0F2ED) */
+    --proscape: 27 111 84;
+    --proscape-light: 44 140 106;
+    --proscape-dark: 15 90 64;
+    --proscape-lighter: 224 242 237;
+  }
+
+  /* Staging only (set in main.tsx): maroon instead of green so it is never mistaken for live */
+  :root.staging {
+    --primary: 352 61% 30%;
+    --accent: 352 50% 92%;
+    --accent-foreground: 352 61% 30%;
+    --ring: 352 61% 30%;
+
+    --sidebar-background: 352 61% 22%;
+    --sidebar-primary: 352 65% 38%;
+    --sidebar-accent: 352 45% 14%;
+    --sidebar-border: 352 40% 30%;
+    --sidebar-ring: 352 61% 30%;
+
+    --proscape: 123 30 43;
+    --proscape-light: 154 46 61;
+    --proscape-dark: 90 20 32;
+    --proscape-lighter: 246 227 229;
   }
 }
 
