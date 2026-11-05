@@ -34,7 +34,7 @@ import AttendanceReportV2 from "./Component_report/pages/AttendanceReportV2";
 import ShiftSettings from "./Component_master/pages/ShiftSettings";
 
 import NotFound from "./pages/NotFound";
-import { BASENAME } from "./app";
+import { BASENAME, IS_STAGING } from "./app";
 
 // Create a new QueryClient instance inside the component to ensure it's created when React is ready
 const App = () => {
@@ -59,11 +59,13 @@ const App = () => {
                 <Layout><ManualAttendanceRecords /></Layout>
               </PermissionGuard>
             } />
-            <Route path="/bulk-attendance" element={
-              <PermissionGuard requiredPermission="Manual Attendance">
-                <Layout><BulkAttendance /></Layout>
-              </PermissionGuard>
-            } />
+            {!IS_STAGING && (
+              <Route path="/bulk-attendance" element={
+                <PermissionGuard requiredPermission="Manual Attendance">
+                  <Layout><BulkAttendance /></Layout>
+                </PermissionGuard>
+              } />
+            )}
             <Route path="/attendance-history" element={<Layout><AttendanceHistory /></Layout>} />
             <Route path="/reports" element={
               <PermissionGuard requiredPermission="View Reports">

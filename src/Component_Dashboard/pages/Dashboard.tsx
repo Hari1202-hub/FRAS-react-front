@@ -48,7 +48,7 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import axios from 'axios';
-import { BASEURL, TOKEN } from '../../app';
+import { BASEURL, TOKEN, IS_STAGING } from '../../app';
 import type { DashboardData } from '../types/dashboard';
 
 const Dashboard = () => {
@@ -139,7 +139,7 @@ const Dashboard = () => {
     },
   ];
 
-  // Quick actions - keeping the existing ones
+  // Quick actions - keeping the existing ones (Bulk Attendance is removed from staging)
   const quickActions = [
     {
       label: 'Bulk Attendance',
@@ -165,7 +165,7 @@ const Dashboard = () => {
       onClick: () => navigate('/reports'),
       description: 'View and export attendance history and records',
     },
-  ];
+  ].filter(action => !(IS_STAGING && action.label === 'Bulk Attendance'));
 
   const trendData = (data?.trend_last_7_days ?? []).map((t) => ({
     ...t,

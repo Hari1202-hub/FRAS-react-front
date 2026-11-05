@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { toast } from "sonner";
-import { BASEURL } from "../../app";
+import { BASEURL, IS_STAGING } from "../../app";
 import axios from "axios";
 import { useEffect } from "react";
 import { BASEPATH } from "../../app";
@@ -99,6 +99,8 @@ const menuItems: MenuItem[] = [{
   path: "/bulk-attendance",
   icon: <CheckCircle className="h-5 w-5" />,
   requiredPermission: "Attendance Role Logic",
+  // Removed from staging: scans there must come from the app
+  hidden: IS_STAGING,
   
 }, {
   name: "Attendance History",
