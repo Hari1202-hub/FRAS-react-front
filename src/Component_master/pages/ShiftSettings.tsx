@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "@/components/ui/use-toast";
 import { Clock, Loader2, Lock } from "lucide-react";
 import { useIsSuperAdmin } from "@/hooks/use-super-admin";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface ShiftTimings {
   day_start: string;
@@ -83,7 +84,17 @@ export default function ShiftSettings() {
         <CardContent>
           {!values ? (
             error ? <p role="alert" className="text-sm text-destructive">{error}</p> : (
-              <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</div>
+              <div className="space-y-5" role="status" aria-label="Loading shift timings">
+                {FIELDS.map(({ key }) => (
+                  <div key={key} className="grid gap-1.5 sm:grid-cols-[200px_1fr] sm:items-start">
+                    <Skeleton className="h-4 w-36 mt-2" />
+                    <div className="space-y-2">
+                      <Skeleton className="h-10 w-40" />
+                      <Skeleton className="h-3 w-64 max-w-full" />
+                    </div>
+                  </div>
+                ))}
+              </div>
             )
           ) : (
             <form onSubmit={save} className="space-y-5">

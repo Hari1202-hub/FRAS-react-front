@@ -11,6 +11,7 @@ import { User } from "lucide-react";
 import axios from "axios";
 import { BASEURL } from "../../app";
 import { TOKEN } from "../../app";
+import { TableRowsSkeleton } from "@/components/common/Skeletons";
 
 interface Employee {
   id: number;
@@ -62,6 +63,7 @@ const CheckOutTab = ({
   const [openManualDialog, setOpenManualDialog] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
   const [checkedInEmployees, setCheckedInEmployees] = useState<Employee[]>([]);
+  const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [lastpage, setLastPage] = useState(1);
 
@@ -85,6 +87,7 @@ const CheckOutTab = ({
     postData.append('classification', selectedClassification);
     postData.append('category', selectedCategory);
     postData.append('entity', selectedEntity);
+    setLoading(true);
     axios.post(BASEURL+'get_checked_out',postData, {
       headers: { "Content-Type": "multipart/form-data", "Authorization": `Bearer ${TOKEN()}` }
     }).then(response=>{
@@ -93,7 +96,7 @@ const CheckOutTab = ({
         setTotalPage(response.data.data.total_count);
         setLastPage(response.data.data.last_page);
        
-    })
+    }).finally(() => setLoading(false))
   }
   
   // Mock function to fetch checked-in employees for the selected date
@@ -171,7 +174,9 @@ const CheckOutTab = ({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredEmployees.length === 0 ? (
+            {loading ? (
+              <TableRowsSkeleton rows={8} cols={7} />
+            ) : filteredEmployees.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} className="text-center py-10 text-gray-500">
                   No checked-in employees found matching your filters for {format(selectedDate, "PPP")}

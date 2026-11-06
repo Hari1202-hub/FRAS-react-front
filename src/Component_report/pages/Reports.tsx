@@ -26,6 +26,7 @@ import {
   CheckCircle, UserX, UserCheck, Briefcase, RefreshCw,
 } from "lucide-react";
 import type { DashboardData } from "../../Component_Dashboard/types/dashboard";
+import { TableSkeleton } from "@/components/common/Skeletons";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -115,12 +116,12 @@ const Reports = () => {
   const [data, setData]       = useState<ReportRow[]>([]);
   const [meta, setMeta]       = useState({ current_page: 1, last_page: 1, per_page: 25, total: 0 });
   const [page, setPage]       = useState(1);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [isExporting, setIsExporting] = useState(false);
 
   // ── Dashboard stats (reliable global numbers for the selected date) ───────
   const [dashData, setDashData]         = useState<DashboardData | null>(null);
-  const [dashLoading, setDashLoading]   = useState(false);
+  const [dashLoading, setDashLoading] = useState(true);
 
   useEffect(() => {
     setDashLoading(true);
@@ -960,11 +961,7 @@ const Reports = () => {
 
         {/* Table */}
         <Card className="border shadow-sm overflow-hidden">
-          {loading && (
-            <div className="flex items-center justify-center py-8 gap-2 text-muted-foreground">
-              <Loader2 className="h-5 w-5 animate-spin" /> Loading…
-            </div>
-          )}
+          {loading && <TableSkeleton rows={10} cols={10} className="border-0 rounded-none" />}
 
           {!loading && (
             <div className="overflow-x-auto">

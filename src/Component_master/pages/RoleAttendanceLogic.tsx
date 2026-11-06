@@ -30,10 +30,12 @@ import { Switch } from "@/components/ui/switch";
 import axios from "axios";
 import { BASEURL } from "../../app";
 import { TOKEN } from "../../app";
+import { TableRowsSkeleton } from "@/components/common/Skeletons";
 // Default role attendance logic entries
 const RoleAttendanceLogic = () => {
   const isMobile = useIsMobile();
   const [roleLogicData, setRoleLogicData] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
    
@@ -190,7 +192,7 @@ const RoleAttendanceLogic = () => {
        setRoleLogicData(attendance_types);
     }).catch(error => {
        
-    })
+    }).finally(() => setLoading(false))
 
   }
 
@@ -293,7 +295,9 @@ const RoleAttendanceLogic = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {roleLogicData.map((config) => (
+              {loading ? (
+                <TableRowsSkeleton rows={6} cols={6} />
+              ) : roleLogicData.map((config) => (
                 <TableRow key={config.id}>
                   <TableCell className="font-medium">{config.roles.rolename}</TableCell>
                   <TableCell>
@@ -344,7 +348,7 @@ const RoleAttendanceLogic = () => {
           </Table>
         )}
 
-        {roleLogicData.length === 0 && (
+        {!loading && roleLogicData.length === 0 && (
           <div className="p-8 text-center text-gray-500">
             <Plus className="h-12 w-12 mx-auto mb-4 opacity-50" />
             <p>No role attendance logic configurations found</p>

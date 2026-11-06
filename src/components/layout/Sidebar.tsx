@@ -177,6 +177,9 @@ export function Sidebar() {
     .then(response=>{
       if(response?.data?.data?.id){
         setLoggedUserName(response.data.data.name);
+      } else if (response?.data?.status == 200) {
+        // The super admin has no employee record, so /me returns data: null.
+        setLoggedUserName("Super Admin");
       }
     }).catch(error => {
         navigate("/login");
@@ -374,7 +377,7 @@ export function Sidebar() {
                       <User className="h-5 w-5 mr-2" />
                       <div>
                         <p className="text-sm font-medium">Super Admin</p>
-                        <p className="text-xs opacity-70">{loggedUserName}</p>
+                        <p className="text-xs opacity-70">{loggedUserName ?? <span className="inline-block h-3 w-20 rounded bg-white/25 animate-pulse align-middle" aria-label="Loading" />}</p>
                       </div>
                     </div>
                     <button

@@ -25,6 +25,7 @@ import { TOKEN } from "../../app";
 import AttendanceMarkerToggles, { ATTENDANCE_MARKERS } from "../../Component_master/components/AttendanceMarkerToggles";
 
 import { useEffect } from "react";
+import { TableRowsSkeleton } from "@/components/common/Skeletons";
 // Updated lists of all possible permissions separated by platform
 const webPermissions = [
   "Manage Employees",
@@ -51,6 +52,7 @@ const Roles = () => {
   // Filter out system-defined roles from initial display
   const navigate = useNavigate();
   const [roles, setRoles] = useState([]);
+  const [rolesLoading, setRolesLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -177,7 +179,7 @@ const Roles = () => {
     }).catch(error => {
         navigate("/login");
         console.log(error);
-    })
+    }).finally(() => setRolesLoading(false))
     
   };
 
@@ -403,7 +405,9 @@ const Roles = () => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredRoles.length > 0 ? (
+              {rolesLoading ? (
+                <TableRowsSkeleton rows={8} cols={6} />
+              ) : filteredRoles.length > 0 ? (
                 filteredRoles.map(role => (
                   <TableRow key={role.id}>
                     <TableCell className="font-medium">

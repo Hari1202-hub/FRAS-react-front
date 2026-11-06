@@ -19,6 +19,7 @@ import { toast } from "@/components/ui/use-toast";
 import axios from "axios";
 import { BASEURL } from "../../app";
 import { TOKEN } from "../../app";
+import { TableRowsSkeleton } from "@/components/common/Skeletons";
 
 // Mock data for attendance types
 const mockAttendanceTypes = [];
@@ -26,6 +27,7 @@ const mockAttendanceTypes = [];
 export default function AttendanceType() {
   const navigate = useNavigate();
   const [attendanceTypes, setAttendanceTypes] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [viewItem, setViewItem] = useState(null);
   const [editItem, setEditItem] = useState(null);
   const [deleteItem, setDeleteItem] = useState(null);
@@ -37,7 +39,7 @@ export default function AttendanceType() {
     }).then(response=>{
       let attendanceTypes = response.data.data;
       setAttendanceTypes(attendanceTypes);
-    })
+    }).finally(() => setLoading(false))
   };
 
   const handleAdd = () => {
@@ -137,7 +139,9 @@ export default function AttendanceType() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {attendanceTypes.map((item, index) => (
+            {loading ? (
+              <TableRowsSkeleton rows={6} cols={5} />
+            ) : attendanceTypes.map((item, index) => (
               <TableRow key={item.id}>
                 <TableCell className="font-medium">{index + 1}</TableCell>
                 <TableCell className="font-medium">{item.attendance_type}</TableCell>

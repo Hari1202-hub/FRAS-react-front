@@ -38,6 +38,7 @@ import {
   Briefcase,
 } from "lucide-react";
 import type { DashboardData } from "../../Component_Dashboard/types/dashboard";
+import { TableSkeleton } from "@/components/common/Skeletons";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -127,7 +128,7 @@ const FacialRecognitionReport = () => {
   const [data, setData]       = useState<FRRow[]>([]);
   const [meta, setMeta]       = useState<Meta>({ current_page: 1, last_page: 1, per_page: 50, total: 0 });
   const [page, setPage]       = useState(1);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [isExporting, setIsExporting] = useState(false);
 
   // ── Dashboard stats (for single-day view) ────────────────────────────────
@@ -638,12 +639,7 @@ const FacialRecognitionReport = () => {
 
       {/* ── Table ── */}
       <Card className="border shadow-sm overflow-hidden">
-        {loading && (
-          <div className="flex items-center justify-center py-8 gap-2 text-muted-foreground">
-            <Loader2 className="h-5 w-5 animate-spin" />
-            <span>Loading report…</span>
-          </div>
-        )}
+        {loading && <TableSkeleton rows={10} cols={9} className="border-0 rounded-none" />}
 
         {!loading && (
           <div className="overflow-x-auto">

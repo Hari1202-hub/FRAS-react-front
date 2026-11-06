@@ -29,6 +29,7 @@ import {
   type AttendanceV2Row,
   type V2Status,
 } from "../utils/attendanceV2";
+import { TableSkeleton } from "@/components/common/Skeletons";
 
 interface Meta {
   current_page: number;
@@ -311,10 +312,7 @@ const AttendanceReportV2 = () => {
       {/* ── Table ── */}
       <Card className="border shadow-sm overflow-hidden">
         {loading ? (
-          <div className="flex items-center justify-center py-8 gap-2 text-muted-foreground">
-            <Loader2 className="h-5 w-5 animate-spin" />
-            <span>Loading report…</span>
-          </div>
+          <TableSkeleton rows={10} cols={10} className="border-0 rounded-none" />
         ) : (
           <div className="overflow-x-auto">
             <Table>

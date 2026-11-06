@@ -17,6 +17,7 @@ import { toast } from "@/hooks/use-toast";
 import { EmployeeDetailModal } from "@/components/employees/EmployeeDetailModal";
 import axios from "axios";
 import { BASEURL, TOKEN } from "../../../app";
+import { TableRowsSkeleton } from "@/components/common/Skeletons";
 
 const PER_PAGE = 25;
 
@@ -39,7 +40,7 @@ const UnassignedEmployees = () => {
   const [categories, setCategories] = useState([]);
   const [classifications, setClassifications] = useState([]);
   const [availableRoles, setAvailableRoles] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const authHeaders = { Authorization: `Bearer ${TOKEN()}` };
 
@@ -163,14 +164,7 @@ const UnassignedEmployees = () => {
             </TableHeader>
             <TableBody>
               {loading ? (
-                <TableRow>
-                  <TableCell colSpan={9} className="text-center py-6 text-gray-500">
-                    <div className="flex justify-center items-center space-x-2">
-                      <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-900" />
-                      <span>Loading employees...</span>
-                    </div>
-                  </TableCell>
-                </TableRow>
+                <TableRowsSkeleton rows={10} cols={9} />
               ) : employees.length > 0 ? (
                 employees.map((employee, i) => (
                   <TableRow key={i}>

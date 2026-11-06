@@ -16,9 +16,11 @@ import { BASEURL } from "../../app";
 import { TOKEN } from "../../app";
 import { toast } from "@/components/ui/use-toast";
 import { DeleteProjectDialog } from "../components/DeleteProjectDialog";
+import { CardGridSkeleton, TableSkeleton } from "@/components/common/Skeletons";
 export default function Projects() {
   const isMobile = useIsMobile();
   const [projects, setProjects] = useState([]);
+  const [projectsLoading, setProjectsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [entityFilter, setEntityFilter] = useState("all");
@@ -48,7 +50,8 @@ export default function Projects() {
       .then((response) => {
         let pojects = response.data.data;
         setProjects(pojects);
-      });
+      })
+      .finally(() => setProjectsLoading(false));
   };
 
   const loadEntities = () => {
@@ -309,7 +312,13 @@ export default function Projects() {
 
       {/* Projects Display */}
       <Card className="p-0 overflow-hidden">
-        {isMobile || viewType === "grid" ? (
+        {projectsLoading ? (
+          isMobile || viewType === "grid" ? (
+            <CardGridSkeleton count={6} className="p-4" />
+          ) : (
+            <TableSkeleton rows={8} cols={9} className="border-0 rounded-none" />
+          )
+        ) : isMobile || viewType === "grid" ? (
           <div className="p-4">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {filteredProjects.map((project) => (
@@ -336,7 +345,7 @@ export default function Projects() {
           </div>
         )}
 
-        {filteredProjects.length === 0 && (
+        {!projectsLoading && filteredProjects.length === 0 && (
           <div className="p-8 text-center text-gray-500">
             <p>No projects found matching the search criteria</p>
           </div>

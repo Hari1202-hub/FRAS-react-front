@@ -12,6 +12,7 @@ import { User } from "lucide-react";
 import axios from "axios";
 import { BASEURL } from "../../app";
 import { TOKEN } from "../../app";
+import { TableRowsSkeleton } from "@/components/common/Skeletons";
 
 interface Employee {
   id: number;
@@ -63,6 +64,7 @@ const CheckInTab = ({
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
   const [showLocationWarning, setShowLocationWarning] = useState(false);
   const [employees, setEmployees] = useState<Employee[]>([]);
+  const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [lastpage, setLastPage] = useState(1);
 
@@ -98,6 +100,7 @@ const CheckInTab = ({
     postData.append('classification', selectedClassification);
     postData.append('category', selectedCategory);
     postData.append('entity', selectedEntity);
+    setLoading(true);
     axios.post(BASEURL+'get_checked_in',postData, {
       headers: { "Content-Type": "multipart/form-data", "Authorization": `Bearer ${TOKEN()}` }
     }).then(response=>{
@@ -106,7 +109,7 @@ const CheckInTab = ({
         setEmployees(employees);
         setTotalPage(response.data.data.total_count);
         setLastPage(response.data.data.last_page);
-    })
+    }).finally(() => setLoading(false))
   }
 
   // Filter employees based on search query and filters
@@ -218,7 +221,9 @@ const CheckInTab = ({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredEmployees.length > 0 ? (
+            {loading ? (
+              <TableRowsSkeleton rows={8} cols={7} />
+            ) : filteredEmployees.length > 0 ? (
               filteredEmployees.map((employee) => (
                 <TableRow key={employee.id}>
                   <TableCell className="font-medium">{employee.user.emp_id}</TableCell>

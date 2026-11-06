@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/tooltip";
 import { Plus, Pencil, PowerOff, Search, Upload, FileDown, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
+import { TableRowsSkeleton } from "@/components/common/Skeletons";
 
 const V2 = BASEURL + "v2/";
 
@@ -64,7 +65,7 @@ const Entities = () => {
   const [meta, setMeta] = useState({ total: 0, last_page: 1, current_page: 1 });
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   // Add / Edit dialog
   const [formOpen, setFormOpen] = useState(false);
@@ -331,11 +332,7 @@ const Entities = () => {
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow>
-                <TableCell colSpan={4} className="py-10 text-center text-gray-500">
-                  Loading…
-                </TableCell>
-              </TableRow>
+              <TableRowsSkeleton rows={8} cols={4} />
             ) : entities.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={4} className="py-10 text-center text-gray-500">

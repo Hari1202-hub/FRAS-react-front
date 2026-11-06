@@ -268,6 +268,15 @@ const Dashboard = () => {
         )}
 
         {/* Attendance rate bar */}
+        {loading && (
+          <div className='mb-5 p-4 bg-gray-50 rounded-lg space-y-3'>
+            <div className='flex items-center justify-between'>
+              <Skeleton className='h-4 w-56' />
+              <Skeleton className='h-4 w-12' />
+            </div>
+            <Skeleton className='h-2.5 w-full rounded-full' />
+          </div>
+        )}
         {!loading && data && (
           <div className='mb-5 p-4 bg-gray-50 rounded-lg'>
             <div className='flex items-center justify-between mb-2'>

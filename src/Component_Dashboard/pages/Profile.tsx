@@ -1,6 +1,6 @@
 import { useState,useEffect } from "react";
 import { Card } from "@/components/ui/card";
-import { Edit, User, Lock, Camera, Save, X, Eye, EyeOff } from "lucide-react";
+import { Edit, User, Lock, Save, X, Eye, EyeOff, AlertCircle, RefreshCw } from "lucide-react";
 import { 
   Form,
   FormControl,
@@ -18,6 +18,7 @@ import * as z from "zod";
 import axios from "axios";
 import { BASEURL } from "../../app";
 import { TOKEN } from "../../app";
+import { ProfileSkeleton } from "@/components/common/Skeletons";
 
 // Password change form schema
 const passwordSchema = z.object({
@@ -26,8 +27,15 @@ const passwordSchema = z.object({
   new_password_confirmation: z.string(),
 }).refine((data) => data.new_password === data.new_password_confirmation, {
   message: "Passwords don't match",
-  path: ["confirmPassword"],
+  path: ["new_password_confirmation"],
 });
+
+const errorText = (message: any): string => {
+  if (!message) return "Something went wrong";
+  if (typeof message === "string") return message;
+  const err = message.error_msg ?? message;
+  return Array.isArray(err) ? err.join(", ") : typeof err === "string" ? err : "Something went wrong";
+};
 
 const Profile = () => {
   const [isEditing, setIsEditing] = useState(false);
@@ -36,47 +44,32 @@ const Profile = () => {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const [entities, setEntities] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [classifications, setClassifications] = useState([]);
-
-  const loadEntities = ()=>{
-    axios.post(BASEURL+'entities',{},{
-      headers: { "Content-Type": "multipart/form-data", "Authorization": `Bearer ${TOKEN()}` }
-    }).then(response=>{
-      let entities = response.data.data;
-      setEntities(entities);
-    })
-  }
-  const loadCategories = ()=>{
-    axios.post(BASEURL+'categories',{},{
-      headers: { "Content-Type": "multipart/form-data", "Authorization": `Bearer ${TOKEN()}` }
-    }).then(response=>{
-      let categories = response.data.data;
-      setCategories(categories);
-    })
-  }
-  const loadClassifications = ()=>{
-    axios.post(BASEURL+'classifications',{},{
-      headers: { "Content-Type": "multipart/form-data", "Authorization": `Bearer ${TOKEN()}` }
-    }).then(response=>{
-      let classifications = response.data.data;
-      setClassifications(classifications);
-    })
-  }
-  
   const [userData, setUserData] = useState<any>(null);
 
 
-  const loadProfile = () =>{
-    axios.post(BASEURL+'me',{}, {
-      headers: { "Content-Type": "multipart/form-data", "Authorization": `Bearer ${TOKEN()}` }
-    }).then(response=>{
-        let profile = response.data.data;
+  const [loadState, setLoadState] = useState<"loading" | "error" | "ready">("loading");
+
+  // v2/auth/me also answers for the super admin (no employee record), where
+  // the old /me returned data: null and the page never left "Loading".
+  const loadProfile = () => {
+    setLoadState("loading");
+    axios
+      .get(BASEURL + "v2/auth/me", { headers: { Authorization: `Bearer ${TOKEN()}` } })
+      .then((response) => {
+        const profile = response.data?.data;
+        if (!profile) throw new Error("Empty profile");
         setUserData(profile);
-    })
-  }
-  
+        setLoadState("ready");
+      })
+      .catch(() => setLoadState("error"));
+  };
+
+  const isSuperAdmin = userData?.is_admin === true;
+  const empId = userData?.user?.emp_id ?? userData?.emp_id ?? userData?.unique_id;
+  const roleNames: string = Array.isArray(userData?.roles)
+    ? userData.roles.map((r: any) => r?.rolename).filter(Boolean).join(", ")
+    : userData?.roles?.rolename ?? "";
+
   // Password form
   const passwordForm = useForm<z.infer<typeof passwordSchema>>({
     resolver: zodResolver(passwordSchema),
@@ -103,22 +96,26 @@ const Profile = () => {
   };
   
   const handleSaveProfile = () => {
-     userData.entity = userData.entities['guid'];
-     userData.classification = userData.classifications['guid'];
-     userData.category = userData.categories['guid'];
-    // In a real app, this would save to the database
-     axios.post(BASEURL+'update_profile', userData, {
+    const payload = {
+      name: userData?.name ?? "",
+      email: userData?.email ?? "",
+      mobile: userData?.mobile ?? "",
+      entity: userData?.entities?.guid ?? "",
+      classification: userData?.classifications?.guid ?? "",
+      category: userData?.categories?.guid ?? "",
+    };
+    axios.post(BASEURL + 'update_profile', payload, {
       headers: { "Content-Type": "multipart/form-data", "Authorization": `Bearer ${TOKEN()}` }
     })
       .then(response => {
-        if(response.status==200 && response.data.status==200){
+        if (response.status == 200 && response.data.status == 200) {
           setIsEditing(false);
           toast.success("Profile updated successfully");
+        } else {
+          toast.error(errorText(response.data?.message));
         }
-        else{
-          toast.error(response.data.message.error_msg);
-        }
-      });
+      })
+      .catch(error => toast.error(errorText(error?.response?.data?.message)));
   };
   
   const handleSavePassword = (data: z.infer<typeof passwordSchema>) => {
@@ -159,12 +156,26 @@ const Profile = () => {
   };
   useEffect(()=>{
     loadProfile();
-    loadEntities();
-    loadCategories();
-    loadClassifications();
   },[])
 
-  if (!userData) return <div className="p-8 text-gray-500">Loading profile…</div>;
+  if (loadState === "loading") return <ProfileSkeleton />;
+
+  if (loadState === "error" || !userData) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-bold text-gray-800">Profile</h1>
+        <Card className="p-8 flex flex-col items-center text-center gap-3">
+          <AlertCircle className="h-10 w-10 text-red-500" />
+          <p className="text-gray-700 font-medium">Couldn't load your profile.</p>
+          <p className="text-sm text-gray-500">Check your connection and try again.</p>
+          <Button variant="outline" onClick={loadProfile}>
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Retry
+          </Button>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -189,15 +200,18 @@ const Profile = () => {
               </div>
               
               <h2 className="mt-4 text-xl font-bold text-gray-900">{userData?.name}</h2>
-              <p className="text-gray-500">{userData?.user?.emp_id}</p>
+              {empId && <p className="text-gray-500">{empId}</p>}
               
-              <div className="mt-2">
-                <span className="inline-flex items-center bg-proscape-lighter text-proscape text-sm font-medium px-2.5 py-0.5 rounded-full">
-                  {userData?.roles?.rolename}
-                </span>
-              </div>
+              {roleNames && (
+                <div className="mt-2 text-center">
+                  <span className="inline-flex items-center bg-proscape-lighter text-proscape text-sm font-medium px-2.5 py-0.5 rounded-full">
+                    {roleNames}
+                  </span>
+                </div>
+              )}
               
               <div className="mt-6 w-full space-y-3">
+                {!isSuperAdmin && (
                 <button 
                   onClick={handleEditToggle}
                   className={`w-full flex items-center justify-center px-4 py-2 rounded-md text-sm font-medium ${
@@ -218,6 +232,7 @@ const Profile = () => {
                     </>
                   )}
                 </button>
+                )}
                 
                 <button 
                   onClick={handlePasswordChangeToggle}
@@ -282,7 +297,7 @@ const Profile = () => {
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Employee ID
                   </label>
-                  <p className="text-gray-900">{userData?.user?.emp_id}</p>
+                  <p className="text-gray-900">{empId || "—"}</p>
                 </div>
                 
                 <div>
@@ -309,7 +324,7 @@ const Profile = () => {
                   {isEditing ? (
                     <input
                       type="tel"
-                      name="phone"
+                      name="mobile"
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-proscape"
                       value={userData?.mobile ?? ''}
                       onChange={handleInputChange}
@@ -323,70 +338,21 @@ const Profile = () => {
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Entity
                   </label>
-                  {isEditing ? (
-                     <select
-                className="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-proscape"
-                 name="entity"
-                value={userData?.entities?.guid}
-              >
-                {entities.map((entity, index) => (
-                  (userData?.entities?.guid == entity.guid?
-                  (
-                  <option key={index} value={entity.entityname}>{entity.entityname}</option>
-                ):'')
-
-                ))}
-              </select>
-                    
-                  ) : (
-                    <p className="text-gray-900">{userData?.entities?.entityname}</p>
-                  )}
+                  <p className="text-gray-900">{userData?.entities?.entityname || "—"}</p>
                 </div>
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Category
                   </label>
-                  {isEditing ? (
-                    <select
-                    name="category"
-                className="border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-proscape"
-                value={userData?.categories?.guid}
-                onChange={handleInputChange}
-              >
-                {categories.map((category, index1) => (
-                  (userData?.categories?.guid == category.guid?
-                  (
-                  <option key={index1} value={category.id}>{category.description}</option>
-                  ):'')
-                ))}
-              </select>
-                  ) : (
-                    <p className="text-gray-900">{userData?.categories?.description}</p>
-                  )}
+                  <p className="text-gray-900">{userData?.categories?.description || "—"}</p>
                 </div>
                 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Classification
                   </label>
-                  {isEditing ? (
-                    <select
-                      name="classification"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-proscape"
-                      value={userData?.classifications?.guid}
-                      onChange={handleInputChange}
-                    >
-                      {classifications.map((classification, index) => (
-                        (userData?.classifications?.guid == classification.guid?
-                          (
-                          <option key={index} value={classification.id}>{classification.description}</option>
-                          ):"")
-                    ))}
-                    </select>
-                  ) : (
-                    <p className="text-gray-900">{userData?.classifications?.description}</p>
-                  )}
+                  <p className="text-gray-900">{userData?.classifications?.description || "—"}</p>
                 </div>
               </div>
               

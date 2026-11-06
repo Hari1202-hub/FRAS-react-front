@@ -53,6 +53,7 @@ import {
   Filter,
 } from "lucide-react";
 import { toast } from "sonner";
+import { TableRowsSkeleton } from "@/components/common/Skeletons";
 
 const V2 = BASEURL + "v2/";
 
@@ -191,7 +192,7 @@ function SecretRevealDialog({
 
 function ClientsTab() {
   const [clients, setClients] = useState<AppClient[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState("");
@@ -331,10 +332,12 @@ function ClientsTab() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {clients.length === 0 ? (
+              {loading && clients.length === 0 ? (
+                <TableRowsSkeleton rows={6} cols={8} />
+              ) : clients.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={8} className="text-center py-8 text-gray-400">
-                    {loading ? "Loading…" : "No app clients registered yet."}
+                    No app clients registered yet.
                   </TableCell>
                 </TableRow>
               ) : (
@@ -525,7 +528,7 @@ function ClientsTab() {
 function LogsTab() {
   const [logs, setLogs] = useState<AccessLog[]>([]);
   const [meta, setMeta] = useState<PaginatedLogs["meta"] | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const [clientFilter, setClientFilter] = useState("");
   const [fromDate, setFromDate] = useState("");
@@ -647,10 +650,12 @@ function LogsTab() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {logs.length === 0 ? (
+              {loading && logs.length === 0 ? (
+                <TableRowsSkeleton rows={6} cols={6} />
+              ) : logs.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center py-8 text-gray-400">
-                    {loading ? "Loading…" : "No access logs found."}
+                    No access logs found.
                   </TableCell>
                 </TableRow>
               ) : (
