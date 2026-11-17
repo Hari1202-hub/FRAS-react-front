@@ -41,10 +41,46 @@ export default function AssignLocationModal({
   const currentPolygon = useRef(null);
   const existingPolygon = useRef(null);
 
+  const countPoints = (value: string) =>
+    String(value ?? "")
+      .split(",")
+      .filter((v) => v.trim() !== "" && !Number.isNaN(Number(v))).length;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const points = countPoints(latitude);
+    if (points < 3 || points !== countPoints(longitude)) {
+      toast({
+        title: "Draw the geofence first",
+        description: "Draw a polygon with at least 3 points on the map before saving.",
+        variant: "destructive",
+      });
+      return;
+    }
     onSave(project.guid, latitude, longitude, address);
     onClose();
+  };
+
+  // Keep the saved coordinates in step with a polygon's current vertices
+  const syncCoordinatesFromPath = (path: any) => {
+    let lat_coordinates = "";
+    let lng_coordinates = "";
+    for (let i = 0; i < path.getLength(); i++) {
+      const point = path.getAt(i);
+      lat_coordinates = lat_coordinates + point.lat() + ",";
+      lng_coordinates = lng_coordinates + point.lng() + ",";
+    }
+    setLatitude(lat_coordinates);
+    setLongitude(lng_coordinates);
+  };
+
+  const watchPolygonEdits = (polygon: any) => {
+    const path = polygon.getPath();
+    ["set_at", "insert_at", "remove_at"].forEach((eventName) =>
+      window.google.maps.event.addListener(path, eventName, () =>
+        syncCoordinatesFromPath(path),
+      ),
+    );
   };
 
   const handleRemoveLocationFromServer = async () => {
@@ -211,13 +247,10 @@ export default function AssignLocationModal({
         const path = polygon.getPath();
         const geocoder = new window.google.maps.Geocoder();
 
-        let lat_coordinates = "";
-        let lng_coordinates = "";
+        syncCoordinatesFromPath(path);
+        watchPolygonEdits(polygon);
         for (let i = 0; i < path.getLength(); i++) {
           const point = path.getAt(i);
-          console.log(point);
-          lat_coordinates = lat_coordinates + point.lat() + ",";
-          lng_coordinates = lng_coordinates + point.lng() + ",";
           geocoder.geocode({ location: point }, (results, status) => {
             if (status === "OK" && results[0]) {
               setAddress(results[0].formatted_address);
@@ -230,9 +263,6 @@ export default function AssignLocationModal({
             }
           });
         }
-        setLatitude(lat_coordinates);
-        setLongitude(lng_coordinates);
-        //console.log("Polygon coordinates:", lat_coordinates, lng_coordinates);
       },
     );
 
@@ -261,6 +291,7 @@ export default function AssignLocationModal({
         editable: true,
         zIndex: 1,
       });
+      watchPolygonEdits(existingPolygon.current);
 
       // Use LatLngBounds to fit the map view to the polygon
       const bounds = new window.google.maps.LatLngBounds();
@@ -286,8 +317,8 @@ export default function AssignLocationModal({
         var lng_coordinates = "";
         const latLngs = project.project_lat_lng || [];
         latLngs.map((proj: any) => {
-          lat_coordinates = lat_coordinates + proj.project_lat_lng + ",";
-          lng_coordinates = lng_coordinates + proj.project_lat_lng + ",";
+          lat_coordinates = lat_coordinates + proj.latitude + ",";
+          lng_coordinates = lng_coordinates + proj.longitude + ",";
         });
         setLatitude(lat_coordinates || "");
         setLongitude(lng_coordinates || "");

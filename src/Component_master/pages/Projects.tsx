@@ -129,12 +129,34 @@ export default function Projects() {
         },
       })
       .then((response) => {
+        // Old API errors come back as HTTP 200 with { status: 400, message }
+        if (response?.data?.status !== 200) {
+          toast({
+            title: "Location not saved",
+            description:
+              response?.data?.message ||
+              "Could not save the geofence. The existing geofence was not changed.",
+            variant: "destructive",
+          });
+          loadProjects();
+          return;
+        }
         toast({
           title: "Success",
           description: "Project updated successfully.",
         });
         loadProjects();
         setLocationModalOpen(false);
+      })
+      .catch((error) => {
+        toast({
+          title: "Location not saved",
+          description:
+            error?.response?.data?.message ||
+            "Could not save the geofence. The existing geofence was not changed.",
+          variant: "destructive",
+        });
+        loadProjects();
       });
   };
   const confirmDelete = () => {
