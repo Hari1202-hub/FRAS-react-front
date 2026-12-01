@@ -15,6 +15,7 @@ import { RoleSelectionModal } from "@/components/role-mapping/RoleSelectionModal
 import { SetupLoginModal } from "@/components/password-management/SetupLoginModal";
 import { toast } from "@/hooks/use-toast";
 import { EmployeeDetailModal } from "@/components/employees/EmployeeDetailModal";
+import EmployeeEditAction from "@/components/employees/EmployeeEditAction";
 import axios from "axios";
 import { BASEURL, TOKEN } from "../../../app";
 import { TableRowsSkeleton } from "@/components/common/Skeletons";
@@ -212,6 +213,7 @@ const UnassignedEmployees = () => {
                             <TooltipContent><p>View Employee Details</p></TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
+                        <EmployeeEditAction employee={employee} onSaved={() => loadEmployees(currentPage)} />
                       </div>
                     </TableCell>
                   </TableRow>

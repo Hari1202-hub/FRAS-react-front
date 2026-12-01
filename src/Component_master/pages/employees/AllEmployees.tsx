@@ -13,6 +13,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import FaceEnrollmentModal from "../../components/FaceEnrollmentModal";
 import { EmployeeDetailModal } from "@/components/employees/EmployeeDetailModal";
+import EmployeeEditAction from "@/components/employees/EmployeeEditAction";
 import axios from "axios";
 import { BASEURL, TOKEN } from "../../../app";
 import { TableRowsSkeleton } from "@/components/common/Skeletons";
@@ -238,6 +239,7 @@ const AllEmployees = () => {
                           <TooltipContent><p>View Employee Details</p></TooltipContent>
                         </Tooltip>
                       </TooltipProvider>
+                      <EmployeeEditAction employee={employee} onSaved={() => loadEmployees(currentPage)} />
                     </TableCell>
                   </TableRow>
                 ))

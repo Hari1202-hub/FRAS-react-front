@@ -15,6 +15,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { toast } from "@/hooks/use-toast";
 import { ResetPasswordDialog } from "@/components/role-mapping/ResetPasswordDialog";
 import { EmployeeDetailModal } from "@/components/employees/EmployeeDetailModal";
+import EmployeeEditAction from "@/components/employees/EmployeeEditAction";
 import { MultiRoleUpdateDialog } from "@/components/role-mapping/MultiRoleUpdateDialog";
 import axios from "axios";
 import { BASEURL, TOKEN } from "../../../app";
@@ -234,6 +235,7 @@ const AssignedEmployees = () => {
                             <TooltipContent><p>View Employee Details</p></TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
+                        <EmployeeEditAction employee={employee} onSaved={() => loadEmployees(currentPage)} />
                       </div>
                     </TableCell>
                   </TableRow>
